@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PERSONAL_INFO, EDUCATION_DATA, SKILLS_DATA, INTERNSHIPS_DATA, PROJECTS_DATA, CERTIFICATIONS_DATA, ACHIEVEMENTS_DATA } from '../data/portfolioData';
-import { X, Printer, Copy, Check, Download, ExternalLink, Mail, Phone, MapPin, Globe } from 'lucide-react';
+import { X, Printer, Copy, Check, Mail, MapPin, Linkedin, Github, Phone } from 'lucide-react';
 
 interface ResumeModalProps {
   isOpen: boolean;
@@ -8,9 +8,20 @@ interface ResumeModalProps {
 }
 
 export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) return null;
 
   const handlePrint = () => {
     window.print();
@@ -20,8 +31,9 @@ export const ResumeModal: React.FC<ResumeModalProps> = ({ isOpen, onClose }) => 
     const textContent = `
 ${PERSONAL_INFO.name}
 ${PERSONAL_INFO.title}
-Email: ${PERSONAL_INFO.email} | GitHub: ${PERSONAL_INFO.github} | LinkedIn: ${PERSONAL_INFO.linkedin}
-Location: ${PERSONAL_INFO.location}
+Email: ${PERSONAL_INFO.email} | Phone: ${PERSONAL_INFO.phone} | Location: ${PERSONAL_INFO.location}
+LinkedIn: ${PERSONAL_INFO.linkedin}
+GitHub: ${PERSONAL_INFO.github}
 
 PROFILE SUMMARY
 ${PERSONAL_INFO.aboutBio}
@@ -30,8 +42,8 @@ EDUCATION
 ${EDUCATION_DATA.map((e) => `- ${e.degree}, ${e.institution} (${e.period}) | ${e.scoreLabel}: ${e.score}`).join('\n')}
 
 TECHNICAL SKILLS
-- Programming & Core: C, Java, Data Structures, DBMS, Operating Systems, Computer Networks
-- AI / ML & Tools: Python, TensorFlow, Scikit-Learn, Computer Vision, Deep Learning, Google Cloud, Vertex AI, Git, GitHub, VS Code
+- Programming & Core: C, Python, Data Structures, DBMS, Operating Systems, Computer Networks
+- AI / ML & Tools: TensorFlow, Scikit-Learn, Computer Vision, Deep Learning, Google Cloud, Vertex AI, Git, GitHub, VS Code
 
 INTERNSHIPS & EXPERIENCE
 ${INTERNSHIPS_DATA.map((i) => `
@@ -46,11 +58,11 @@ Technologies: ${p.technologies.join(', ')}
 ${p.description}
 ${p.extendedDetails.map((d) => `  * ${d}`).join('\n')}`).join('\n')}
 
-CERTIFICATIONS
-${CERTIFICATIONS_DATA.map((c) => `- ${c.title} - ${c.issuer} (${c.year})`).join('\n')}
-
-ACHIEVEMENTS & LEADERSHIP
+LEADERSHIP & ACTIVITIES
 ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
+
+CERTIFICATIONS
+${CERTIFICATIONS_DATA.map((c) => `- ${c.title} - ${c.issuer} (${c.year})${c.certificateId ? ` [ID: ${c.certificateId}]` : ''}`).join('\n')}
     `.trim();
 
     navigator.clipboard.writeText(textContent);
@@ -63,11 +75,15 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
       role="dialog"
       aria-modal="true"
       aria-labelledby="resume-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xl overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xl overflow-y-auto print:p-0 print:bg-white"
+      onClick={onClose}
     >
-      <div className="relative w-full max-w-4xl glass-panel-glow rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden bg-[#0a0f24] my-6 max-h-[92vh] flex flex-col">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative w-full max-w-4xl glass-panel-glow rounded-3xl border border-slate-700/80 shadow-2xl overflow-hidden bg-[#0a0f24] my-6 max-h-[92vh] flex flex-col print:max-h-none print:my-0 print:border-0 print:shadow-none print:rounded-none"
+      >
         {/* Modal Top Bar */}
-        <div className="p-4 sm:px-8 sm:py-5 border-b border-slate-800 flex items-center justify-between gap-4 bg-slate-950/80">
+        <div className="p-4 sm:px-8 sm:py-5 border-b border-slate-800 flex items-center justify-between gap-4 bg-slate-950/80 print:hidden">
           <div className="flex items-center gap-3">
             <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
             <h2 id="resume-modal-title" className="text-base sm:text-lg font-bold text-white uppercase tracking-wide">
@@ -78,7 +94,7 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopyText}
-              className="px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-300 hover:text-white bg-slate-900 border border-slate-700 transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-300 hover:text-white bg-slate-900 border border-slate-700 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
               <span>{copied ? 'COPIED' : 'COPY TEXT'}</span>
@@ -86,7 +102,7 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
 
             <button
               onClick={handlePrint}
-              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-white bg-blue-600 hover:bg-blue-500 transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold text-white bg-blue-600 hover:bg-blue-500 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Printer size={13} />
               <span>PRINT / SAVE PDF</span>
@@ -94,7 +110,7 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
 
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors ml-2"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors ml-2 cursor-pointer"
               aria-label="Close resume modal"
             >
               <X size={18} />
@@ -103,7 +119,7 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
         </div>
 
         {/* Resume Sheet Content (Printable styling) */}
-        <div className="p-6 sm:p-10 overflow-y-auto space-y-8 flex-1 bg-white text-slate-900 selection:bg-blue-200">
+        <div className="p-6 sm:p-10 overflow-y-auto space-y-8 flex-1 bg-white text-slate-900 selection:bg-blue-200 print:overflow-visible">
           {/* Header */}
           <div className="border-b-2 border-slate-900 pb-5">
             <h1 className="text-3xl font-extrabold tracking-tight uppercase text-slate-950">
@@ -113,31 +129,38 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
               {PERSONAL_INFO.title}
             </p>
 
-            <div className="mt-3 flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-600 font-mono">
+            <div className="mt-3 flex flex-wrap items-center gap-y-1.5 gap-x-4 text-xs text-slate-600 font-mono">
               <span className="flex items-center gap-1">
                 <Mail size={12} /> {PERSONAL_INFO.email}
               </span>
               <span>•</span>
               <span className="flex items-center gap-1">
-                <MapPin size={12} /> {PERSONAL_INFO.location}
+                <Phone size={12} /> {PERSONAL_INFO.phone}
               </span>
               <span>•</span>
+              <span className="flex items-center gap-1">
+                <MapPin size={12} /> {PERSONAL_INFO.location}
+              </span>
+            </div>
+
+            <div className="mt-2 flex flex-wrap items-center gap-y-1.5 gap-x-5 text-xs font-mono">
               <a
                 href={PERSONAL_INFO.linkedin}
                 target="_blank"
-                rel="noreferrer"
-                className="text-blue-600 hover:underline flex items-center gap-1"
+                rel="noopener noreferrer"
+                className="text-blue-700 hover:underline flex items-center gap-1.5 break-all"
               >
-                LinkedIn
+                <Linkedin size={12} className="shrink-0" />
+                <span>{PERSONAL_INFO.linkedin}</span>
               </a>
-              <span>•</span>
               <a
                 href={PERSONAL_INFO.github}
                 target="_blank"
-                rel="noreferrer"
-                className="text-blue-600 hover:underline flex items-center gap-1"
+                rel="noopener noreferrer"
+                className="text-blue-700 hover:underline flex items-center gap-1.5 break-all"
               >
-                GitHub
+                <Github size={12} className="shrink-0" />
+                <span>{PERSONAL_INFO.github}</span>
               </a>
             </div>
           </div>
@@ -181,11 +204,11 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
             <div className="space-y-1.5 text-xs sm:text-sm text-slate-700">
               <div>
                 <span className="font-bold text-slate-900">Programming Languages & Core: </span>
-                <span>C, Java, Data Structures, DBMS, Operating Systems, Computer Networks</span>
+                <span>C, Python, Data Structures, DBMS, Operating Systems, Computer Networks</span>
               </div>
               <div>
                 <span className="font-bold text-slate-900">AI / ML & Cloud Tools: </span>
-                <span>Python, TensorFlow, Scikit-Learn, Computer Vision, Deep Learning, Google Cloud, Vertex AI, Git, GitHub, VS Code</span>
+                <span>TensorFlow, Scikit-Learn, Computer Vision, Deep Learning, Google Cloud, Vertex AI, Git, GitHub, VS Code</span>
               </div>
             </div>
           </div>
@@ -242,33 +265,38 @@ ${ACHIEVEMENTS_DATA.map((a) => `- ${a.title} (${a.category})`).join('\n')}
             </div>
           </div>
 
-          {/* Certifications & Leadership */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-            <div>
-              <h3 className="text-xs font-mono uppercase tracking-widest text-slate-900 font-bold border-b border-slate-200 pb-1 mb-2">
-                CERTIFICATIONS
-              </h3>
-              <ul className="space-y-1 text-xs text-slate-700">
-                {CERTIFICATIONS_DATA.map((cert) => (
-                  <li key={cert.id}>
-                    <span className="font-bold text-slate-900">{cert.title}</span> — {cert.issuer} ({cert.year})
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {/* Leadership & Activities */}
+          <div>
+            <h3 className="text-xs font-mono uppercase tracking-widest text-slate-900 font-bold border-b border-slate-200 pb-1 mb-2.5">
+              LEADERSHIP & ACTIVITIES
+            </h3>
+            <ul className="space-y-1.5 text-xs text-slate-700">
+              {ACHIEVEMENTS_DATA.map((ach) => (
+                <li key={ach.id}>
+                  <span className="font-bold text-slate-900">{ach.title}</span>: {ach.description}
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            <div>
-              <h3 className="text-xs font-mono uppercase tracking-widest text-slate-900 font-bold border-b border-slate-200 pb-1 mb-2">
-                LEADERSHIP & ACTIVITIES
-              </h3>
-              <ul className="space-y-1 text-xs text-slate-700">
-                {ACHIEVEMENTS_DATA.map((ach) => (
-                  <li key={ach.id}>
-                    <span className="font-bold text-slate-900">{ach.title}</span>: {ach.description}
-                  </li>
-                ))}
-              </ul>
-            </div>
+          {/* Certifications */}
+          <div>
+            <h3 className="text-xs font-mono uppercase tracking-widest text-slate-900 font-bold border-b border-slate-200 pb-1 mb-2.5">
+              CERTIFICATIONS
+            </h3>
+            <ul className="space-y-1.5 text-xs text-slate-700">
+              {CERTIFICATIONS_DATA.map((cert) => (
+                <li key={cert.id} className="flex flex-wrap justify-between gap-x-4">
+                  <span>
+                    <span className="font-bold text-slate-900">{cert.title}</span> — {cert.issuer}
+                    {cert.certificateId ? (
+                      <span className="font-mono text-[11px] text-slate-500"> (ID: {cert.certificateId})</span>
+                    ) : null}
+                  </span>
+                  <span className="font-mono text-slate-600">{cert.year}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

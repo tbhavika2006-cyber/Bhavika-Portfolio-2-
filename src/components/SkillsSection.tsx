@@ -14,7 +14,6 @@ export const SkillsSection: React.FC = () => {
   ];
 
   const aiMlSkills = [
-    'Python',
     'TensorFlow',
     'Scikit-Learn',
     'Computer Vision',

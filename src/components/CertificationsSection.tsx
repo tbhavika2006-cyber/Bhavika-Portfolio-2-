@@ -2,34 +2,9 @@ import React from 'react';
 import { Trophy, Star } from 'lucide-react';
 import { ScrollReveal } from './ScrollReveal';
 import { motion } from 'framer-motion';
+import { CERTIFICATIONS_DATA } from '../data/portfolioData';
 
 export const CertificationsSection: React.FC = () => {
-  const certifications = [
-    {
-      id: 'gcp',
-      title: 'GenAI Fundamentals',
-      issuer: 'Google Cloud',
-      year: '2026',
-      logoInitials: 'GCP',
-      gradient: 'from-amber-500 via-red-500 to-blue-500',
-    },
-    {
-      id: 'inamigos',
-      title: 'Machine Learning Internship',
-      issuer: 'InAmigos Foundation',
-      year: 'August 2026',
-      logoInitials: 'IAF',
-      gradient: 'from-cyan-500 via-blue-600 to-indigo-700',
-    },
-    {
-      id: 'mahindra',
-      title: 'Employability Skill Training',
-      issuer: 'Mahindra Pride / Naandi',
-      year: '2026',
-      logoInitials: 'MPT',
-      gradient: 'from-red-600 via-orange-500 to-amber-500',
-    },
-  ];
 
   return (
     <section id="certifications" className="relative py-14 sm:py-18 overflow-hidden">
@@ -43,25 +18,25 @@ export const CertificationsSection: React.FC = () => {
               </h2>
             </ScrollReveal>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {certifications.map((cert, idx) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {CERTIFICATIONS_DATA.map((cert, idx) => (
                 <ScrollReveal
                   key={cert.id}
                   direction="up"
-                  delay={0.15 + idx * 0.1}
+                  delay={0.12 + idx * 0.08}
                   duration={0.6}
                 >
                   <motion.div
                     whileHover={{ y: -4, scale: 1.02 }}
                     className="rounded-2xl p-4 bg-[#090e28]/95 border border-indigo-900/50 hover:border-purple-500/50 shadow-xl transition-all flex flex-col justify-between backdrop-blur-md h-full"
                   >
-                    <div className={`w-10 h-10 rounded-full bg-gradient-to-tr ${cert.gradient} flex items-center justify-center p-0.5 mb-3 shadow-md`}>
-                      <div className="w-full h-full rounded-full bg-[#0d1433] flex items-center justify-center text-[10px] font-bold text-slate-200">
-                        {cert.logoInitials}
-                      </div>
-                    </div>
-
                     <div>
+                      <div className={`w-10 h-10 rounded-full bg-gradient-to-tr ${cert.gradient || 'from-purple-500 to-indigo-600'} flex items-center justify-center p-0.5 mb-3 shadow-md`}>
+                        <div className="w-full h-full rounded-full bg-[#0d1433] flex items-center justify-center text-[10px] font-bold text-slate-200">
+                          {cert.logoInitials || 'CRT'}
+                        </div>
+                      </div>
+
                       <h3 className="text-xs sm:text-sm font-bold text-white leading-snug">
                         {cert.title}
                       </h3>
@@ -71,6 +46,14 @@ export const CertificationsSection: React.FC = () => {
                       <p className="text-[10px] font-mono text-purple-300 mt-0.5">
                         {cert.year}
                       </p>
+                      {cert.certificateId && (
+                        <p
+                          className="text-[10px] font-mono text-slate-400/90 mt-1.5 truncate"
+                          title={`Certificate ID: ${cert.certificateId}`}
+                        >
+                          ID: {cert.certificateId}
+                        </p>
+                      )}
                     </div>
                   </motion.div>
                 </ScrollReveal>

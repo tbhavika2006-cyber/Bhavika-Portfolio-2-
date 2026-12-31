@@ -26,6 +26,11 @@ export interface Internship {
   achievements: string[];
   skillsGained: string[];
   certificateTitle?: string;
+  logoInitials?: string;
+  gradient?: string;
+  initialsColor?: string;
+  certificateId?: string;
+  pdfUrl?: string;
 }
 
 export interface EducationItem {
@@ -56,6 +61,10 @@ export interface Certification {
   badgeColor: string;
   skills: string[];
   description: string;
+  certificateId?: string;
+  pdfUrl?: string;
+  logoInitials?: string;
+  gradient?: string;
 }
 
 export interface Achievement {
